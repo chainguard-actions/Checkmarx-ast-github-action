@@ -5,11 +5,15 @@
 # ------------------------------------------------------
 
 # Parse utils-specific params
-source /app/scripts/split_params.sh
 utils_arr=()
 if [ -n "${UTILS_PARAMS}" ]; then
-  split_params "${UTILS_PARAMS}"
-  utils_arr=("${SPLIT_RESULT[@]}")
+  # Quote-aware split without evaluation
+  if ! printf '%s' "${UTILS_PARAMS}" | xargs -r true >/dev/null 2>&1; then
+    echo "Error: unmatched quote in UTILS_PARAMS" >&2
+    exit 1
+  fi
+  while IFS= read -r -d '' t; do utils_arr+=("$t"); done \
+    < <(printf '%s' "${UTILS_PARAMS}" | xargs -r sh -c 'printf "%s\0" "$@"' sh)
 fi
 
 combined_utils_params=("${global_arr[@]}" "${utils_arr[@]}")

@@ -6,11 +6,15 @@
 
 if [ -n "$scanId" ]; then
   # Parse results-specific params
-  source /app/scripts/split_params.sh
   results_arr=()
   if [ -n "${RESULTS_PARAMS}" ]; then
-    split_params "${RESULTS_PARAMS}"
-    results_arr=("${SPLIT_RESULT[@]}")
+    # Quote-aware split without evaluation
+    if ! printf '%s' "${RESULTS_PARAMS}" | xargs -r true >/dev/null 2>&1; then
+      echo "Error: unmatched quote in RESULTS_PARAMS" >&2
+      exit 1
+    fi
+    while IFS= read -r -d '' t; do results_arr+=("$t"); done \
+      < <(printf '%s' "${RESULTS_PARAMS}" | xargs -r sh -c 'printf "%s\0" "$@"' sh)
   fi
 
   # Combine global + results-specific params

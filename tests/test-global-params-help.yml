@@ -1,0 +1,38 @@
+name: Test global_params applied to cx scan create
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          base_uri: https://ast.checkmarx.invalid
+          cx_tenant: test-tenant
+          cx_client_id: test-client-id
+          cx_client_secret: test-client-secret
+          project_name: act-test-project
+          branch: refs/heads/feature-x
+          global_params: --help
+      - name: Assert cxcli contains help output
+        env:
+          ACTUAL: ${{ steps.action.outputs.cxcli }}
+        run: |
+          echo "actual: $ACTUAL"
+          if ! echo "$ACTUAL" | grep -qi "usage"; then
+            echo "FAIL: expected help/usage text in cxcli output (global_params not applied?)"
+            exit 1
+          fi
+          echo "PASS"
+      - name: Assert no scan ID produced
+        env:
+          ACTUAL: ${{ steps.action.outputs.cxScanID }}
+        run: |
+          echo "actual: '$ACTUAL'"
+          if [ -n "$ACTUAL" ]; then
+            echo "FAIL: expected empty cxScanID"
+            exit 1
+          fi
+          echo "PASS"

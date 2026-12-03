@@ -1,0 +1,36 @@
+name: Test scan_params takes precedence over deprecated additional_params
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          base_uri: https://ast.checkmarx.invalid
+          cx_tenant: test-tenant
+          cx_client_id: test-client-id
+          cx_client_secret: test-client-secret
+          project_name: act-test-project
+          branch: main
+          scan_params: --help
+          # If additional_params were used, this unknown flag would make cx fail.
+          additional_params: --this-flag-does-not-exist-xyz
+      - name: Assert step succeeded and help shown
+        env:
+          ACTUAL: ${{ steps.action.outputs.cxcli }}
+          OUTCOME: ${{ steps.action.outcome }}
+        run: |
+          echo "outcome: $OUTCOME"
+          echo "actual: $ACTUAL"
+          if [ "$OUTCOME" != "success" ]; then
+            echo "FAIL: expected success"
+            exit 1
+          fi
+          if ! echo "$ACTUAL" | grep -qi "usage"; then
+            echo "FAIL: expected help/usage text from scan_params"
+            exit 1
+          fi
+          echo "PASS"

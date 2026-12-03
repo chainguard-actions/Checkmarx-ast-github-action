@@ -16,6 +16,7 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 | 2.3.45 | [`2.3.45`](https://github.com/chainguard-actions/Checkmarx-ast-github-action/tree/2.3.45) | [`882c03f`](https://github.com/Checkmarx/ast-github-action/commit/882c03f380f4bdddae2d068540cbd73efe0796ac) | [`HARDENING.md`](https://github.com/chainguard-actions/Checkmarx-ast-github-action/blob/2.3.45/HARDENING.md) |
 | 2.3.46 | [`2.3.46`](https://github.com/chainguard-actions/Checkmarx-ast-github-action/tree/2.3.46) | [`7006afa`](https://github.com/Checkmarx/ast-github-action/commit/7006afa846f6d23e3e9d351a001b9d8e59c3fb8c) | [`HARDENING.md`](https://github.com/chainguard-actions/Checkmarx-ast-github-action/blob/2.3.46/HARDENING.md) |
 | 2.3.47 | [`2.3.47`](https://github.com/chainguard-actions/Checkmarx-ast-github-action/tree/2.3.47) | [`58c998c`](https://github.com/Checkmarx/ast-github-action/commit/58c998c5d78b3ecfa51e7cbde852d5565d5dea0b) | [`HARDENING.md`](https://github.com/chainguard-actions/Checkmarx-ast-github-action/blob/2.3.47/HARDENING.md) |
+| 2.3.48 | [`2.3.48`](https://github.com/chainguard-actions/Checkmarx-ast-github-action/tree/2.3.48) | [`9c1bfed`](https://github.com/Checkmarx/ast-github-action/commit/9c1bfed80f9bd77c29c1f1b5847734f25be30bfc) | [`HARDENING.md`](https://github.com/chainguard-actions/Checkmarx-ast-github-action/blob/2.3.48/HARDENING.md) |
 
 ## Privacy
 

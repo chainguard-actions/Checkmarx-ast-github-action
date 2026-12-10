@@ -1,64 +1,93 @@
 #!/bin/bash
 
 # ------------------------------------------------------
-# Safe, quote-aware parameter tokenizer (no eval).
-# Splits a string into words the way the shell would for
-# an array assignment: whitespace separates words, single
-# and double quotes group text, backslash escapes the next
-# character. Nothing is evaluated: $(...), backticks, ${...},
-# ';', '|' etc. are kept as literal text.
-# Result is stored in the global array _parsed.
+# Safe, quote-aware parameter splitting (replaces eval).
+# Splits a string into words the way the shell would for literal text:
+#   - unquoted whitespace (space, tab, newline) separates words
+#   - '...' keeps everything literally
+#   - "..." keeps text, with backslash escaping only $ ` " \ and newline
+#   - unquoted backslash escapes the next character
+# Nothing is evaluated: $(...), backticks, ${...}, ;, |, & stay literal text.
+# Result is placed in the global array _parsed.
 # ------------------------------------------------------
 cx_split_params() {
   local s="$1"
-  local n=${#s}
-  local i=0 c nc tok="" have=0 q=""
+  local len=${#s}
+  local i=0 c n word="" have_word=0 state="none"
   _parsed=()
-  while [ "$i" -lt "$n" ]; do
-    c="${s:i:1}"
-    if [ "$q" = "'" ]; then
-      if [ "$c" = "'" ]; then q=""; else tok+="$c"; fi
-    elif [ "$q" = '"' ]; then
-      if [ "$c" = '"' ]; then
-        q=""
-      elif [ "$c" = '\' ] && [ $((i + 1)) -lt "$n" ]; then
-        nc="${s:i+1:1}"
-        case "$nc" in
-          '"'|'\'|'$'|'`') tok+="$nc"; i=$((i + 1)) ;;
-          $'\n') i=$((i + 1)) ;;
-          *) tok+="$c" ;;
+
+  while [ "$i" -lt "$len" ]; do
+    c="${s:$i:1}"
+    case "$state" in
+      none)
+        case "$c" in
+          ' '|$'\t'|$'\n'|$'\r')
+            if [ "$have_word" -eq 1 ]; then
+              _parsed+=("$word")
+              word=""
+              have_word=0
+            fi
+            ;;
+          "'")
+            state="single"; have_word=1
+            ;;
+          '"')
+            state="double"; have_word=1
+            ;;
+          '\')
+            i=$((i + 1))
+            if [ "$i" -lt "$len" ]; then
+              n="${s:$i:1}"
+              if [ "$n" != $'\n' ]; then
+                word+="$n"; have_word=1
+              fi
+            fi
+            ;;
+          *)
+            word+="$c"; have_word=1
+            ;;
         esac
-      else
-        tok+="$c"
-      fi
-    else
-      case "$c" in
-        ' '|$'\t'|$'\n'|$'\r')
-          if [ "$have" -eq 1 ]; then _parsed+=("$tok"); tok=""; have=0; fi
-          ;;
-        "'"|'"')
-          q="$c"; have=1
-          ;;
-        '\')
-          i=$((i + 1))
-          if [ "$i" -lt "$n" ]; then
-            nc="${s:i:1}"
-            if [ "$nc" != $'\n' ]; then tok+="$nc"; fi
-          fi
-          have=1
-          ;;
-        *)
-          tok+="$c"; have=1
-          ;;
-      esac
-    fi
+        ;;
+      single)
+        if [ "$c" = "'" ]; then
+          state="none"
+        else
+          word+="$c"
+        fi
+        ;;
+      double)
+        case "$c" in
+          '"')
+            state="none"
+            ;;
+          '\')
+            n="${s:$((i + 1)):1}"
+            case "$n" in
+              '$'|'`'|'"'|'\')
+                word+="$n"; i=$((i + 1))
+                ;;
+              $'\n')
+                i=$((i + 1))
+                ;;
+              *)
+                word+="$c"
+                ;;
+            esac
+            ;;
+          *)
+            word+="$c"
+            ;;
+        esac
+        ;;
+    esac
     i=$((i + 1))
   done
-  if [ -n "$q" ]; then
-    echo "Error: unmatched quote in parameters" >&2
-    _parsed=()
-    return 1
+
+  if [ "$state" != "none" ]; then
+    echo "Error: unmatched quote in parameters: $s" >&2
+    exit 1
   fi
-  if [ "$have" -eq 1 ]; then _parsed+=("$tok"); fi
-  return 0
+  if [ "$have_word" -eq 1 ]; then
+    _parsed+=("$word")
+  fi
 }

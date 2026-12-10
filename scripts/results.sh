@@ -8,8 +8,9 @@ if [ -n "$scanId" ]; then
   # Parse results-specific params
   results_arr=()
   if [ -n "${RESULTS_PARAMS}" ]; then
+    printf '%s' "${RESULTS_PARAMS}" | xargs -r true >/dev/null || { echo "Invalid quoting in RESULTS_PARAMS"; exit 1; }
     while IFS= read -r -d '' t; do results_arr+=("$t"); done \
-      < <(printf '%s' "${RESULTS_PARAMS}" | xargs printf '%s\0')
+      < <(printf '%s' "${RESULTS_PARAMS}" | xargs -r sh -c 'printf "%s\0" "$@"' sh)
   fi
 
   # Combine global + results-specific params

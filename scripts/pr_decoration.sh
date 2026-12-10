@@ -7,8 +7,9 @@
 # Parse utils-specific params
 utils_arr=()
 if [ -n "${UTILS_PARAMS}" ]; then
+  printf '%s' "${UTILS_PARAMS}" | xargs -r true >/dev/null || { echo "Invalid quoting in UTILS_PARAMS"; exit 1; }
   while IFS= read -r -d '' t; do utils_arr+=("$t"); done \
-    < <(printf '%s' "${UTILS_PARAMS}" | xargs printf '%s\0')
+    < <(printf '%s' "${UTILS_PARAMS}" | xargs -r sh -c 'printf "%s\0" "$@"' sh)
 fi
 
 combined_utils_params=("${global_arr[@]}" "${utils_arr[@]}")

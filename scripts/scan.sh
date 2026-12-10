@@ -5,25 +5,29 @@
 # ------------------------------------------------------
 
 # Parse global params (applied to all commands)
+# Quote-aware split without eval: no command substitution or shell syntax is executed.
 global_arr=()
 if [ -n "${GLOBAL_PARAMS}" ]; then
+  printf '%s' "${GLOBAL_PARAMS}" | xargs -r true >/dev/null || { echo "Invalid quoting in GLOBAL_PARAMS"; exit 1; }
   while IFS= read -r -d '' t; do global_arr+=("$t"); done \
-    < <(printf '%s' "${GLOBAL_PARAMS}" | xargs printf '%s\0')
+    < <(printf '%s' "${GLOBAL_PARAMS}" | xargs -r sh -c 'printf "%s\0" "$@"' sh)
 fi
 
 # Parse scan-specific params
 scan_arr=()
 if [ -n "${SCAN_PARAMS}" ]; then
+  printf '%s' "${SCAN_PARAMS}" | xargs -r true >/dev/null || { echo "Invalid quoting in SCAN_PARAMS"; exit 1; }
   while IFS= read -r -d '' t; do scan_arr+=("$t"); done \
-    < <(printf '%s' "${SCAN_PARAMS}" | xargs printf '%s\0')
+    < <(printf '%s' "${SCAN_PARAMS}" | xargs -r sh -c 'printf "%s\0" "$@"' sh)
 fi
 
 # Backward compatibility: Support ADDITIONAL_PARAMS
 if [ -n "${ADDITIONAL_PARAMS}" ] && [ -z "${SCAN_PARAMS}" ]; then
   echo "⚠️  ADDITIONAL_PARAMS is deprecated. Please use SCAN_PARAMS instead."
   scan_arr=()
+  printf '%s' "${ADDITIONAL_PARAMS}" | xargs -r true >/dev/null || { echo "Invalid quoting in ADDITIONAL_PARAMS"; exit 1; }
   while IFS= read -r -d '' t; do scan_arr+=("$t"); done \
-    < <(printf '%s' "${ADDITIONAL_PARAMS}" | xargs printf '%s\0')
+    < <(printf '%s' "${ADDITIONAL_PARAMS}" | xargs -r sh -c 'printf "%s\0" "$@"' sh)
 fi
 
 # Combine global + scan-specific params

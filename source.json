@@ -1,6 +1,11 @@
 {
   "owner": "Checkmarx",
   "repo": "ast-github-action",
-  "version": "",
-  "url": "https://github.com/Checkmarx/ast-github-action"
+  "version": "2.3.49",
+  "commit_sha": "35c983073232cb7a26d19c5c9726a75b35c964e6",
+  "url": "https://github.com/Checkmarx/ast-github-action",
+  "policy_sha": "374911c4be584df24e6da57af2d990570ef0f859",
+  "test_policy_sha": "843adf9e4b8f85d0c08b27b9d0b09dd094b54702",
+  "test_agent_version": "2",
+  "harden_agent_version": "2"
 }

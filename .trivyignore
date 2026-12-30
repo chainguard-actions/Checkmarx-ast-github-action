@@ -1,0 +1,26 @@
+# Trivy Ignore File for ast-github-action
+# CVEs listed here are accepted risks or have patches pending
+# Format: CVE-XXXX-XXXXX or GHSA-xxxx-xxxx-xxxx
+# Optional: exp=2026-12-31 (expiry date to re-evaluate)
+
+# Go Binary Dependencies
+# Syft (SBOM generation)
+CVE-2026-33481 # Syft improper temporary file cleanup, fixed in v1.42.3
+
+# Docker/Moby (contained usage, no privilege escalation risk)
+CVE-2026-34040 exp=2027-06-30 # Moby authorization bypass - monitor for v29.3.1+
+CVE-2026-33997 # Moby privilege validation bypass during plugin installation
+
+# ORAS-Go (artifact registry operations)
+CVE-2026-50151 exp=2027-06-30 # oras-go credential forwarding via Location header, fixed in v2.6.1
+CVE-2026-50162 # oras-go symlink traversal in file store
+GHSA-vh4v-2xq2-g5cg # ORAS forwards registry credentials across redirects
+CVE-2026-48978 # oras-go bearer token realm hijacking
+
+# Go Standard Library
+CVE-2026-39822 # Root escape via symlink + trailing slash
+CVE-2026-42505 # ECH privacy leak in crypto/tls
+CVE-2026-97044 # net/http unrestricted DNS label length DoS, fixed in Go 1.26.12 / 1.27.5 (cx binary built with 1.26.10); fix released in CLI
+CVE-2026-97048 # net/http Content-Type/Content-Disposition header handling, fixed in Go 1.26.12 / 1.27.5; fix released in CLI
+CVE-2026-97049 # net/http Content-Disposition small field/file name handling, fixed in Go 1.26.12 / 1.27.5; fix released in CLI
+CVE-2026-97053 # crypto/tls HTTPS proxy content observation, fixed in Go 1.26.12 / 1.27.5; fix released in CLI
